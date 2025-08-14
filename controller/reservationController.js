@@ -1,11 +1,11 @@
-const Reservation = require('../model/Reservation');
+
 const { handleResponse, handleError } = require('../utils/controllerUtils');
+const reservationService = require('../services/reservationService');
 
 // Create a new reservation
 exports.createReservation = async (req, res) => {
   try {
-    const reservation = new Reservation(req.body);
-    await reservation.save();
+    const reservation = await reservationService.createReservation(req.body);
     handleResponse(res, req, reservation, '/reservations', 201);
   } catch (error) {
     handleError(res, req, error, 'Erreur lors de la création de la réservation');
@@ -15,7 +15,7 @@ exports.createReservation = async (req, res) => {
 // Get all reservations
 exports.getAllReservations = async (req, res) => {
   try {
-    const reservations = await Reservation.find();
+    const reservations = await reservationService.getAllReservations();
     res.json(reservations);
   } catch (error) {
     res.status(500).json({ error: error.message });
@@ -25,7 +25,7 @@ exports.getAllReservations = async (req, res) => {
 // Get a specific reservation by ID
 exports.getReservationById = async (req, res) => {
   try {
-    const reservation = await Reservation.findById(req.params.id);
+    const reservation = await reservationService.getReservationById(req.params.id);
     if (!reservation) {
       return res.status(404).json({ error: 'Reservation not found' });
     }
@@ -38,7 +38,7 @@ exports.getReservationById = async (req, res) => {
 // Delete a reservation by ID
 exports.deleteReservation = async (req, res) => {
   try {
-    const reservation = await Reservation.findByIdAndDelete(req.params.id);
+    const reservation = await reservationService.deleteReservation(req.params.id);
     if (!reservation) {
       return res.status(404).json({ error: 'Reservation not found' });
     }
